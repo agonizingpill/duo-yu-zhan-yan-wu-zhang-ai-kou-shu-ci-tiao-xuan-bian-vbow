@@ -46,5 +46,11 @@ export const api = {
   edition: (code) => json('/glossaries/' + encoded(code)),
   arrange: (code, origin_codes) => json('/glossaries/' + encoded(code) + '/order', 'PUT', {origin_codes}),
   publish: (code) => json('/glossaries/' + encoded(code) + '/publish', 'POST'),
+  trials: (code, originCode) => json('/glossaries/' + encoded(code) + '/trials' +
+    (originCode ? '?origin_code=' + encoded(originCode) + '&current=false' : '?all=true')),
+  startTrial: (code, origin_code) => json('/glossaries/' + encoded(code) + '/trials', 'POST', {origin_code}),
+  pickTrial: (code, trial_id, target_code, note) =>
+    json('/glossaries/' + encoded(code) + '/trials/' + encoded(trial_id) + '/pick', 'POST',
+      {target_code, note: note || '审核员在词单页挑定，仅用于本词单'}),
   exportEdition: async (code) => (await request('/glossaries/' + encoded(code) + '/export')).blob(),
 };

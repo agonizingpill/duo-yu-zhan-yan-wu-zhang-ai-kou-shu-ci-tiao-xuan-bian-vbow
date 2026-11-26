@@ -13,7 +13,7 @@ from src.config import settings
 from src.db import connect, migrate
 from src.middlewares import no_store, trace
 from src.queueing import client
-from src.routes import candidates, catalogue, glossary
+from src.routes import candidates, catalogue, glossary, trials as trial_routes
 
 log = logging.getLogger("lexicon.app")
 
@@ -32,8 +32,12 @@ async def lifespan(app):
 app = FastAPI(title="浮桥口述词页", lifespan=lifespan)
 app.middleware("http")(trace)
 app.middleware("http")(no_store)
-for router in (auth, catalogue.router, candidates.router, glossary.router):
+_routers = (auth, catalogue.router, candidates.router, glossary.router,
+            trial_routes.router, trial_routes.top, trial_routes.matching)
+for router in _routers:
     app.include_router(router)
+    # 兼容直接用 TestClient 且带 /api 前缀的检查（生产环境由 nginx 剥离 /api）。
+    app.include_router(router, prefix="/api")
 
 
 @app.exception_handler(RequestValidationError)

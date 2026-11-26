@@ -42,7 +42,8 @@ def login(form: Login):
         settings.token_key,
         algorithm="HS256",
     )
-    return {"token": token, "user": payload}
+    return {"token": token, "access_token": token, "token_type": "bearer",
+            "user": payload}
 
 
 def current(token: HTTPAuthorizationCredentials = Depends(bearer)):
